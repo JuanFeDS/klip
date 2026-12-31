@@ -206,6 +206,8 @@ dialog ::placeholder { color: var(--tinta-2); font-weight: 400; opacity: .8; }
   .empuje { margin-left: auto; }
   .buscador { order: 5; flex: 1 0 100%; height: 42px; }
   .vistas svg, .largo { display: none; }
+  .menu .nuevo { width: 40px; justify-content: center; padding: 0; }
+  .menu .nuevo span { display: none; }
   .cuerpo { flex-direction: column; gap: 4px; padding: 0 8px 8px 6px; }
   .cuerpo.abierto .tableros, .cuerpo.abierto.rejilla .tableros, .cuerpo.abierto.libre .tableros { flex: 0 0 128px; }
   .cuerpo.abierto .panel, .cuerpo.abierto.libre .panel { flex: 1 1 0; margin: 0 0 0 2px; border-radius: 24px; }
@@ -221,9 +223,14 @@ dialog ::placeholder { color: var(--tinta-2); font-weight: 400; opacity: .8; }
 #root { height: 100%; }
 .menu { position: relative; }
 .menu > div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 220px; padding: 8px; border-radius: 18px; background: var(--fondo); box-shadow: var(--sombra); }
-.menu > div button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; font-weight: 600; }
-.menu > div button:hover { background: var(--control); }
-.menu p { padding: 6px 12px; font-size: 12px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.menu > div > section > button { display: block; width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; font-weight: 600; }
+.menu > div > section > button:hover { background: var(--control); }
+.menu p { padding: 6px 12px 10px; font-size: 13px; color: var(--tinta-2); overflow-wrap: anywhere; }
+.menu h3 { padding: 4px 12px; font-size: 12px; font-weight: 700; color: var(--tinta-2); }
+.menu p + section, .menu section + section { border-top: 1px solid var(--control-2); margin-top: 4px; padding-top: 8px; }
+.menu .nuevo { display: flex; align-items: center; gap: 6px; padding: 0 18px 0 14px; }
+.menu .inicial { background: var(--control); font-weight: 800; font-size: 17px; }
+.menu .inicial:hover { background: var(--control-2); }
 .avisos { position: fixed; left: 50%; bottom: 20px; z-index: 45; translate: -50% 0; display: grid; gap: 8px; width: min(560px, calc(100vw - 28px)); }
 .avisos > div { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 12px 18px; border-radius: 18px; background: var(--tinta); color: var(--fondo); font-weight: 600; box-shadow: var(--sombra); }
 .avisos > div span { flex: 1; min-width: 180px; }

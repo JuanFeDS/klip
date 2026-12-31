@@ -143,17 +143,26 @@ export default function Library({ library, user, onSignOut, onTheme }) {
         query={query}
         onQuery={setQuery}
         onArrange={arrange}
-        onPaste={() => paste(open?.id)}
         onTheme={onTheme}
         email={user.email}
-        menu={[
-          ['Nueva pestaña', newTab],
-          ['Nuevo tablero', addCategory],
-          ['Importar archivo', () => fileInput.current.click()],
-          ['Exportar JSON', () => exportAs('json')],
-          ['Exportar CSV', () => exportAs('csv')],
-          [`Papelera (${library.trash.length})`, () => setModal({ type: 'trash' })],
-          ['Cerrar sesión', onSignOut],
+        createMenu={[{
+          items: [
+            ['Pegar URLs', () => paste(open?.id)],
+            ['Nueva pestaña', newTab],
+            ['Nuevo tablero', addCategory],
+          ],
+        }]}
+        accountMenu={[
+          {
+            title: 'Tus datos',
+            items: [
+              ['Importar archivo', () => fileInput.current.click()],
+              ['Exportar JSON', () => exportAs('json')],
+              ['Exportar CSV', () => exportAs('csv')],
+              [`Papelera (${library.trash.length})`, () => setModal({ type: 'trash' })],
+            ],
+          },
+          { items: [['Cerrar sesión', onSignOut]] },
         ]}
       />
       <input ref={fileInput} type="file" accept="application/json,.json" hidden onChange={importFile} />

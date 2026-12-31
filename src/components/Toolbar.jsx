@@ -1,9 +1,7 @@
-import { useState } from 'react';
 import Icon from './Icon';
+import Menu from './Menu';
 
-export default function Toolbar({ view, onView, query, onQuery, onArrange, onPaste, onTheme, menu, email }) {
-  const [open, setOpen] = useState(false);
-
+export default function Toolbar({ view, onView, query, onQuery, onArrange, onTheme, createMenu, accountMenu, email }) {
   return (
     <div className="barra">
       <span className="nombre">Klip</span>
@@ -27,27 +25,24 @@ export default function Toolbar({ view, onView, query, onQuery, onArrange, onPas
           <Icon name="arrange" />
         </button>
       )}
-      <button className="accion fuerte empuje" onClick={onPaste}>Pegar<span className="largo"> URLs</span></button>
+      <div className="empuje">
+        <Menu
+          label="Nuevo"
+          buttonClass="accion fuerte nuevo"
+          button={<><Icon name="plus" /><span>Nuevo</span></>}
+          sections={createMenu}
+        />
+      </div>
       <button className="redondo" title="Cambiar entre claro y oscuro" aria-label="Cambiar entre claro y oscuro" onClick={onTheme}>
         <Icon name="theme" />
       </button>
-      <div
-        className="menu"
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false); }}
-        onKeyDown={event => { if (event.key === 'Escape') setOpen(false); }}
-      >
-        <button className="redondo" aria-label="Más opciones" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <Icon name="more" />
-        </button>
-        {open && (
-          <div>
-            {menu.map(([label, action]) => (
-              <button key={label} onClick={() => { setOpen(false); action(); }}>{label}</button>
-            ))}
-            <p>{email}</p>
-          </div>
-        )}
-      </div>
+      <Menu
+        label="Tu cuenta"
+        buttonClass="redondo inicial"
+        button={email[0].toUpperCase()}
+        header={email}
+        sections={accountMenu}
+      />
     </div>
   );
 }
