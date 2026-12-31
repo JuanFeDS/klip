@@ -1,3 +1,5 @@
+const quote = value => `"${String(value).replaceAll('"', '""')}"`;
+
 /**
  * Exporta los datos de los tabs a un archivo CSV
  * @param {Array} tabs - Lista de tabs a exportar
@@ -15,8 +17,8 @@ export const exportToCSV = (tabs, categories) => {
     tabs.forEach(tab => {
       rows.push([
         `"${tab.category || 'Sin categoría'}"`,
-        `"${tab.title}"`,
-        `"${tab.url}"`,
+        quote(tab.title),
+        quote(tab.url),
         `"${new Date(tab.createdAt || Date.now()).toISOString()}"`
       ]);
     });
@@ -33,8 +35,8 @@ export const exportToCSV = (tabs, categories) => {
         categoryTabs.forEach(tab => {
           rows.push([
             '', // Categoría vacía ya que está agrupada
-            `"${tab.title}"`,
-            `"${tab.url}"`,
+            quote(tab.title),
+            quote(tab.url),
             `"${new Date(tab.createdAt || Date.now()).toISOString()}"`
           ]);
         });
@@ -51,8 +53,8 @@ export const exportToCSV = (tabs, categories) => {
       uncategorizedTabs.forEach(tab => {
         rows.push([
           '',
-          `"${tab.title}"`,
-          `"${tab.url}"`,
+          quote(tab.title),
+          quote(tab.url),
           `"${new Date(tab.createdAt || Date.now()).toISOString()}"`
         ]);
       });
@@ -80,12 +82,7 @@ export const exportToCSV = (tabs, categories) => {
   document.body.removeChild(link);
 };
 
-/**
- * Exporta los datos de los tabs a un archivo JSON
- * @param {Array} tabs - Lista de tabs a exportar
- * @param {Array} categories - Lista de categorías
- */
-export const exportToJSON = (tabs, categories) => {
+export const buildExport = (tabs, categories, positions = {}) => {
   // Estructura de datos para el JSON
   const exportData = {
     meta: {
@@ -93,31 +90,27 @@ export const exportToJSON = (tabs, categories) => {
       totalTabs: tabs.length,
       totalCategories: categories.length
     },
-    categories: {}
+    categories: {},
+    positions
   };
   
   // Agrupar por categoría
   categories.forEach(category => {
-    const categoryTabs = tabs.filter(tab => tab.category === category);
-    if (categoryTabs.length > 0) {
-      exportData.categories[category] = categoryTabs.map(({ id, ...tab }) => ({
-        ...tab,
-        // Asegurarse de que las fechas estén en formato ISO
-        createdAt: tab.createdAt ? new Date(tab.createdAt).toISOString() : new Date().toISOString(),
-        updatedAt: tab.updatedAt ? new Date(tab.updatedAt).toISOString() : new Date().toISOString()
-      }));
-    }
+    exportData.categories[category] = tabs
+      .filter(tab => tab.category === category)
+      .map(({ title, url, createdAt }) => ({ title, url, createdAt: new Date(createdAt).toISOString() }));
   });
-  
-  // Agregar tabs sin categoría si existen
-  const uncategorizedTabs = tabs.filter(tab => !tab.category || tab.category === '');
-  if (uncategorizedTabs.length > 0) {
-    exportData.categories['Sin categoría'] = uncategorizedTabs.map(({ id, ...tab }) => ({
-      ...tab,
-      createdAt: tab.createdAt ? new Date(tab.createdAt).toISOString() : new Date().toISOString(),
-      updatedAt: tab.updatedAt ? new Date(tab.updatedAt).toISOString() : new Date().toISOString()
-    }));
-  }
+
+  return exportData;
+};
+
+/**
+ * Exporta los datos de los tabs a un archivo JSON
+ * @param {Array} tabs - Lista de tabs a exportar
+ * @param {Array} categories - Lista de categorías
+ */
+export const exportToJSON = (tabs, categories, positions) => {
+  const exportData = buildExport(tabs, categories, positions);
   
   // Crear un blob con el contenido JSON
   const jsonContent = JSON.stringify(exportData, null, 2);

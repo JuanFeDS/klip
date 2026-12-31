@@ -25,3 +25,8 @@ dist-ssr
 
 # Directories
 .windsurf/
+
+# Secretos locales
+.env
+.env.*
+!.env.example
