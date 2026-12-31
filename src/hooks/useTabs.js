@@ -1,172 +1,186 @@
-import { useState, useEffect, useCallback } from 'react';
-import { v4 as uuidv4 } from 'uuid';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import * as repository from '../data/klipRepository';
+import { newTabsOnly } from '../utils/importUtils';
 
-const DEFAULT_CATEGORIES = ["Trabajo", "Personal", "Entretenimiento", "Educación"];
+export function useTabs() {
+  const [data, setData] = useState({ categories: [], tabs: [] });
+  const [status, setStatus] = useState('loading');
+  const [error, setError] = useState('');
+  const current = useRef(data);
 
-// Posiciones iniciales para las columnas
-const getInitialPositions = (categories) => {
-  return categories.reduce((acc, category, index) => {
-    acc[category] = { x: index * 320, y: 0 }; // 320px de ancho por columna
-    return acc;
-  }, {});
-};
-
-export function useTabs(initialTabs = []) {
-  const [tabs, setTabs] = useState(() => {
-    const savedTabs = localStorage.getItem('klip-tabs');
-    // Si hay tabs guardados, usarlos. Si no, usar initialTabs solo si no es undefined
-    return savedTabs ? JSON.parse(savedTabs) : (initialTabs || []);
-  });
-  
-  const [categories, setCategories] = useState(() => {
-    const savedCategories = localStorage.getItem('klip-categories');
-    return savedCategories ? JSON.parse(savedCategories) : DEFAULT_CATEGORIES;
-  });
-
-  // Estado para las posiciones de las columnas
-  const [columnPositions, setColumnPositions] = useState(() => {
-    const savedPositions = localStorage.getItem('klip-column-positions');
-    return savedPositions 
-      ? JSON.parse(savedPositions) 
-      : getInitialPositions(categories);
-  });
-
-  // Actualizar posiciones cuando cambian las categorías
-  useEffect(() => {
-    // Solo actualizar si hay categorías
-    if (!categories.length) return;
-    
-    setColumnPositions(prevPositions => {
-      // Si ya hay posiciones guardadas y hay categorías, no hacer cambios innecesarios
-      if (Object.keys(prevPositions).length > 0) {
-        return prevPositions;
-      }
-      
-      // Solo inicializar posiciones si no hay ninguna guardada
-      const newPositions = {};
-      categories.forEach((category, index) => {
-        newPositions[category] = { x: index * 320, y: 0 };
-      });
-      
-      return newPositions;
-    });
-  }, [categories]);
-
-  // Guardar en localStorage cuando cambien los estados
-  useEffect(() => {
-    localStorage.setItem('klip-tabs', JSON.stringify(tabs));
-  }, [tabs]);
-  
-  useEffect(() => {
-    localStorage.setItem('klip-categories', JSON.stringify(categories));
-  }, [categories]);
-  
-  useEffect(() => {
-    localStorage.setItem('klip-column-positions', JSON.stringify(columnPositions));
-  }, [columnPositions]);
-
-  // Agrupar pestañas por categoría
-  const groupedTabs = tabs.reduce((acc, tab) => {
-    acc[tab.category] = acc[tab.category] || [];
-    acc[tab.category].push(tab);
-    return acc;
-  }, {});
-
-  const addTab = (tabData) => {
-    const newTab = {
-      id: uuidv4(),
-      ...tabData,
-      createdAt: new Date().toISOString()
-    };
-    setTabs([...tabs, newTab]);
-  };
-
-  const updateTab = (tabId, updates) => {
-    setTabs(tabs.map(tab => 
-      tab.id === tabId ? { ...tab, ...updates } : tab
-    ));
-  };
-
-  const deleteTab = (tabId) => {
-    setTabs(tabs.filter(tab => tab.id !== tabId));
-  };
-
-  const addCategory = (categoryName) => {
-    if (categoryName && !categories.includes(categoryName)) {
-      setCategories([...categories, categoryName]);
-    }
-  };
-
-  const updateCategory = (oldName, newName) => {
-    if (!newName || newName === oldName) return;
-    
-    // Actualizar categorías
-    setCategories(categories.map(cat => 
-      cat === oldName ? newName : cat
-    ));
-    
-    // Actualizar pestañas con la categoría antigua
-    setTabs(tabs.map(tab => 
-      tab.category === oldName ? { ...tab, category: newName } : tab
-    ));
-    
-    // Actualizar posiciones de columnas
-    setColumnPositions(prevPositions => {
-      if (prevPositions[oldName]) {
-        const newPositions = { ...prevPositions };
-        newPositions[newName] = newPositions[oldName];
-        delete newPositions[oldName];
-        return newPositions;
-      }
-      return prevPositions;
-    });
-  };
-
-  const deleteCategory = (categoryName) => {
-    if (!categoryName) return;
-    
-    // Preguntar confirmación si hay pestañas en la categoría
-    const tabsInCategory = tabs.filter(tab => tab.category === categoryName);
-    
-    if (tabsInCategory.length > 0) {
-      const confirmMessage = `¿Estás seguro de que quieres eliminar la categoría "${categoryName}" y sus ${tabsInCategory.length} pestañas?`;
-      if (!window.confirm(confirmMessage)) return;
-      
-      // Eliminar las pestañas de la categoría
-      setTabs(tabs.filter(tab => tab.category !== categoryName));
-    }
-    
-    // Eliminar la categoría
-    setCategories(categories.filter(cat => cat !== categoryName));
-  };
-
-  // Función para actualizar la posición de una columna
-  const updateColumnPosition = useCallback((category, position) => {
-    setColumnPositions(prevPositions => ({
-      ...prevPositions,
-      [category]: position
-    }));
+  const commit = useCallback(change => {
+    current.current = change(current.current);
+    setData(current.current);
   }, []);
 
-  // Función para mover un klip a otra categoría
-  const moveTabToCategory = useCallback((tabId, newCategory) => {
-    setTabs(tabs.map(tab => 
-      tab.id === tabId ? { ...tab, category: newCategory } : tab
-    ));
-  }, [tabs]);
+  const reload = useCallback(async () => {
+    try {
+      const loaded = await repository.fetchAll();
+      commit(() => loaded);
+      setStatus('ready');
+    } catch (failure) {
+      setError(`No se pudieron cargar tus pestañas: ${failure.message}`);
+      setStatus(previous => (previous === 'ready' ? previous : 'failed'));
+    }
+  }, [commit]);
+
+  useEffect(() => { reload(); }, [reload]);
+
+  /** Ejecuta una escritura; si falla avisa y vuelve a lo que diga la base. */
+  const save = useCallback(async action => {
+    setError('');
+    try {
+      await action();
+      return true;
+    } catch (failure) {
+      setError(`No se guardó el cambio: ${failure.message}`);
+      await reload();
+      return false;
+    }
+  }, [reload]);
+
+  const active = useMemo(
+    () => data.categories.filter(category => !category.deletedAt).sort((left, right) => left.position - right.position),
+    [data.categories],
+  );
+  const tabs = useMemo(() => data.tabs.filter(tab => !tab.deletedAt), [data.tabs]);
+  const trash = data.tabs.filter(tab => tab.deletedAt);
+
+  const patch = (key, id, changes) => commit(state => ({
+    ...state,
+    [key]: state[key].map(item => (item.id === id ? { ...item, ...changes } : item)),
+  }));
+
+  const activeNow = () => current.current.categories.filter(category => !category.deletedAt);
+
+  const createCategory = async name => {
+    const existing = activeNow();
+    const category = await repository.insertCategory({
+      name,
+      position: Math.max(-1, ...existing.map(item => item.position)) + 1,
+    });
+    commit(state => ({ ...state, categories: [...state.categories, category] }));
+    return category;
+  };
+
+  const appendTabs = async newTabs => {
+    const inserted = await repository.insertTabs(newTabs);
+    commit(state => ({ ...state, tabs: [...state.tabs, ...inserted] }));
+  };
+
+  const addCategory = name => save(async () => {
+    const clean = name.trim();
+    if (clean && !activeNow().some(category => category.name === clean)) await createCategory(clean);
+  });
+
+  const renameCategory = (id, name) => save(async () => {
+    patch('categories', id, { name: name.trim() });
+    await repository.updateCategory(id, { name: name.trim() });
+  });
+
+  const reorderCategories = ids => save(async () => {
+    const changed = ids
+      .map((id, position) => ({ id, position }))
+      .filter(({ id, position }) => current.current.categories.find(item => item.id === id)?.position !== position);
+    changed.forEach(({ id, position }) => patch('categories', id, { position }));
+    await Promise.all(changed.map(({ id, position }) => repository.updateCategory(id, { position })));
+  });
+
+  /** Posiciones del tablero libre; x e y nulos devuelven al acomodo automático. */
+  const placeCategories = places => save(async () => {
+    places.forEach(({ id, x, y }) => patch('categories', id, { x, y }));
+    await Promise.all(places.map(({ id, x, y }) => repository.updateCategory(id, { pos_x: x, pos_y: y })));
+  });
+
+  const deleteCategory = id => save(async () => {
+    const deletedAt = new Date().toISOString();
+    await repository.setTabsDeleted(id, deletedAt);
+    await repository.updateCategory(id, { deleted_at: deletedAt });
+    await reload();
+  });
+
+  const addTabs = newTabs => save(() => appendTabs(newTabs));
+
+  const updateTab = (id, { title, url, categoryId }) => save(async () => {
+    const changedUrl = current.current.tabs.find(item => item.id === id)?.url !== url;
+    await repository.updateTab(id, { title, url, category_id: categoryId, ...(changedUrl && { image_url: null }) });
+    patch('tabs', id, { title, url, categoryId, ...(changedUrl && { imageUrl: null }) });
+  });
+
+  const moveTab = (id, categoryId) => save(async () => {
+    patch('tabs', id, { categoryId });
+    await repository.updateTab(id, { category_id: categoryId });
+  });
+
+  const deleteTab = id => save(async () => {
+    const deletedAt = new Date().toISOString();
+    patch('tabs', id, { deletedAt });
+    await repository.updateTab(id, { deleted_at: deletedAt });
+  });
+
+  const restoreTab = id => save(async () => {
+    const tab = current.current.tabs.find(item => item.id === id);
+    const origin = current.current.categories.find(item => item.id === tab.categoryId);
+    let { categoryId } = tab;
+    if (origin.deletedAt) {
+      const namesake = activeNow().find(category => category.name === origin.name);
+      if (namesake) {
+        categoryId = namesake.id;
+      } else {
+        await repository.updateCategory(origin.id, { deleted_at: null });
+        patch('categories', origin.id, { deletedAt: null });
+      }
+    }
+    await repository.updateTab(id, { deleted_at: null, category_id: categoryId });
+    patch('tabs', id, { deletedAt: null, categoryId });
+  });
+
+  // Las vistas previas son un extra: si fallan no se avisa ni se recarga.
+  const fetchPreview = useCallback(async ({ id, url }) => {
+    try {
+      const imageUrl = await repository.fetchPreview(url);
+      if (imageUrl === null || current.current.tabs.find(item => item.id === id)?.url !== url) return;
+      commit(state => ({ ...state, tabs: state.tabs.map(tab => (tab.id === id ? { ...tab, imageUrl } : tab)) }));
+      await repository.updateTab(id, { image_url: imageUrl });
+    } catch {
+      // se volverá a intentar en la próxima visita
+    }
+  }, [commit]);
+
+  /** Una imagen que no carga se oculta solo en pantalla: puede ser falta de red. */
+  const hidePreview = useCallback(id => {
+    commit(state => ({ ...state, tabs: state.tabs.map(tab => (tab.id === id ? { ...tab, imageUrl: '' } : tab)) }));
+  }, [commit]);
+
+  const importPlan = plan => save(async () => {
+    const ids = new Map(activeNow().map(category => [category.name, category.id]));
+    for (const { name } of plan.categories) {
+      if (!ids.has(name)) ids.set(name, (await createCategory(name)).id);
+    }
+    const { categories, tabs: stored } = current.current;
+    const pending = newTabsOnly(plan.tabs, categories, stored.filter(tab => !tab.deletedAt));
+    await appendTabs(pending.map(tab => ({ ...tab, categoryId: ids.get(tab.category) })));
+  });
 
   return {
+    status,
+    error,
+    dismissError: () => setError(''),
+    categories: active,
     tabs,
-    categories,
-    groupedTabs,
-    columnPositions,
-    addTab,
-    updateTab,
-    deleteTab,
+    trash,
     addCategory,
-    updateCategory,
+    renameCategory,
+    reorderCategories,
+    placeCategories,
+    fetchPreview,
+    hidePreview,
     deleteCategory,
-    updateColumnPosition,
-    moveTabToCategory
+    addTabs,
+    updateTab,
+    moveTab,
+    deleteTab,
+    restoreTab,
+    importPlan,
   };
 }
