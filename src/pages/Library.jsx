@@ -15,6 +15,11 @@ import { planFromJson, planFromStorage } from '../utils/importUtils';
 import { exportToCSV, exportToJSON } from '../utils/exportUtils';
 import { domainOf } from '../utils/urls';
 import { plain } from '../utils/visuals';
+import { count } from '../utils/visuals';
+
+const trashNotice = total => (total
+  ? `${count(total, 'pestaña irá', 'pestañas irán')} a la papelera. Puedes restaurar${total === 1 ? 'la' : 'las'} cuando quieras.`
+  : 'El tablero está vacío.');
 
 export default function Library({ library, user, onSignOut, onTheme }) {
   const { categories, tabs } = library;
@@ -67,7 +72,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
   const actions = useMemo(() => ({
     move: (id, categoryId) => latest.current.moveTab(id, categoryId),
     edit: tab => setModal({ type: 'tab', initial: tab }),
-    remove: id => latest.current.deleteTab(id),
+    remove: tab => setModal({ type: 'delete-tab', tab }),
     broken: id => latest.current.hidePreview(id),
     copy: url => navigator.clipboard.writeText(url)
       .then(() => setNotice('Enlace copiado'), () => setNotice('El navegador no dejó copiar el enlace')),
@@ -261,9 +266,19 @@ export default function Library({ library, user, onSignOut, onTheme }) {
       )}
       {modal?.type === 'delete' && (
         <ConfirmDeleteModal
-          board={modal.board}
-          total={tabsOf(modal.board.id).length}
+          title={`¿Eliminar "${modal.board.name}"?`}
+          detail={trashNotice(tabsOf(modal.board.id).length)}
+          label="Eliminar tablero"
           onDelete={() => library.deleteCategory(modal.board.id)}
+          onClose={() => setModal(null)}
+        />
+      )}
+      {modal?.type === 'delete-tab' && (
+        <ConfirmDeleteModal
+          title="¿Eliminar esta pestaña?"
+          detail={`"${modal.tab.title}" irá a la papelera. Puedes restaurarla cuando quieras.`}
+          label="Eliminar"
+          onDelete={() => library.deleteTab(modal.tab.id)}
           onClose={() => setModal(null)}
         />
       )}

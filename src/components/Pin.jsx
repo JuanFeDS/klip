@@ -39,7 +39,7 @@ function Pin({ tab, caption, boards, lifted, actions }) {
           <button className="redonda editar" title="Editar" aria-label="Editar" onClick={() => actions.edit(tab)}>
             <Icon name="edit" />
           </button>
-          <button className="redonda borrar" title="Eliminar" aria-label="Eliminar" onClick={() => actions.remove(tab.id)}>
+          <button className="redonda borrar" title="Eliminar" aria-label="Eliminar" onClick={() => actions.remove(tab)}>
             <Icon name="trash" />
           </button>
           <a className="visitar" href={tab.url} target="_blank" rel="noopener noreferrer" draggable={false}>

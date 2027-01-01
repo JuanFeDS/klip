@@ -42,6 +42,8 @@ h1, h2, h3, p { margin: 0; }
 
 .barra { display: flex; align-items: center; gap: 8px; padding: 14px 20px 12px; min-width: 0; }
 .nombre { font-size: 23px; font-weight: 800; letter-spacing: -.045em; margin-right: 10px; color: var(--acento); }
+.nombre { display: flex; align-items: center; gap: 8px; }
+.nombre img { width: 30px; height: 30px; }
 .vistas { display: flex; gap: 2px; }
 .vistas button, .accion { height: 46px; padding: 0 15px; border-radius: 16px; font-weight: 600; white-space: nowrap; }
 .vistas button:hover { background: var(--control); }
