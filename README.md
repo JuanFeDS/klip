@@ -67,4 +67,4 @@ test/        pruebas de utilidades, de la función y SQL (RLS y copias)
 
 ## 📄 Licencia
 
-MIT.
+[MIT](LICENSE).
