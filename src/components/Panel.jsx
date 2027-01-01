@@ -32,6 +32,9 @@ export default function Panel({ title, board, entries, boards, narrow, lifted, a
         </div>
         {board && (
           <>
+            {entries.length > 0 && (
+              <button className="redondo" title="Abrir todas en pestañas nuevas" aria-label="Abrir todas en pestañas nuevas" onClick={() => actions.openAll(entries.map(entry => entry.tab.url))}><Icon name="openAll" /></button>
+            )}
             <button className="redondo" title="Renombrar tablero" aria-label="Renombrar tablero" onClick={onRename}><Icon name="edit" /></button>
             <button className="redondo" title="Eliminar tablero" aria-label="Eliminar tablero" onClick={onDelete}><Icon name="trash" /></button>
             <button className="redondo" title="Pegar URLs en este tablero" aria-label="Pegar URLs en este tablero" onClick={onPaste}><Icon name="plus" /></button>

@@ -13,8 +13,9 @@ Organizador visual de pestañas: guarda lo que quieres volver a ver, ordénalo e
 - 🔐 Inicio de sesión con Google; cada usuario ve solo lo suyo.
 - 🗂️ Tableros en cuadrícula o en vista libre, reordenables arrastrando.
 - 📋 Pegar varias URLs a la vez.
-- 🖼️ Imagen de vista previa de cada enlace.
-- 🔎 Búsqueda por título y dominio.
+- 🚀 Abrir todas las pestañas de un tablero de una vez.
+- 🖼️ Imagen de vista previa e ícono de cada enlace.
+- 🔎 Búsqueda por título y URL.
 - 🗑️ Confirmación antes de eliminar y papelera para restaurar pestañas.
 - 📦 Importar y exportar en JSON; exportar en CSV.
 - 🌗 Tema claro y oscuro.

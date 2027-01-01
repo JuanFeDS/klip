@@ -13,7 +13,6 @@ import { useSize } from '../hooks/useSize';
 import { usePreviews } from '../hooks/usePreviews';
 import { planFromJson, planFromStorage } from '../utils/importUtils';
 import { exportToCSV, exportToJSON } from '../utils/exportUtils';
-import { domainOf } from '../utils/urls';
 import { plain } from '../utils/visuals';
 import { count } from '../utils/visuals';
 
@@ -49,7 +48,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
     [tabs],
   );
   const search = plain(query.trim());
-  const found = search ? newest.filter(tab => plain(`${tab.title} ${domainOf(tab.url)}`).includes(search)) : null;
+  const found = search ? newest.filter(tab => plain(`${tab.title} ${tab.url}`).includes(search)) : null;
   const open = categories.find(category => category.id === openId);
   const panelOpen = Boolean(open || found);
   const tabsOf = id => newest.filter(tab => tab.categoryId === id);
@@ -74,6 +73,15 @@ export default function Library({ library, user, onSignOut, onTheme }) {
     edit: tab => setModal({ type: 'tab', initial: tab }),
     remove: tab => setModal({ type: 'delete-tab', tab }),
     broken: id => latest.current.hidePreview(id),
+    openAll: urls => {
+      // Sin "noopener" window.open devuelve la pestaña y se puede saber si el navegador la bloqueó.
+      const blocked = urls.filter(url => {
+        const opened = window.open(url, '_blank');
+        if (opened) opened.opener = null;
+        return !opened;
+      }).length;
+      if (blocked) setNotice(`El navegador bloqueó ${count(blocked, 'pestaña', 'pestañas')}. Permite las ventanas emergentes de este sitio y vuelve a intentarlo.`);
+    },
     copy: url => navigator.clipboard.writeText(url)
       .then(() => setNotice('Enlace copiado'), () => setNotice('El navegador no dejó copiar el enlace')),
   }), []);

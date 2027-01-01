@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import Icon from './Icon';
-import { domainOf } from '../utils/urls';
+import { domainOf, isHttpUrl } from '../utils/urls';
 import { fallbackRatio, fallbackStyle } from '../utils/visuals';
 
 export function Sheet({ tab, onBroken }) {
@@ -15,6 +15,22 @@ export function Sheet({ tab, onBroken }) {
     <div className="lamina respaldo" style={{ ...fallbackStyle(tab.url), aspectRatio: 1 / fallbackRatio(tab.url) }}>
       <strong>{tab.title}</strong>
     </div>
+  );
+}
+
+/** El ícono se pide al propio sitio; si no lo tiene, no se muestra nada. */
+function Favicon({ url }) {
+  if (!isHttpUrl(url)) return null;
+  return (
+    <img
+      key={url}
+      className="favicon"
+      src={`https://${new URL(url).host}/favicon.ico`}
+      alt=""
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={event => { event.currentTarget.hidden = true; }}
+    />
   );
 }
 
@@ -52,7 +68,10 @@ function Pin({ tab, caption, boards, lifted, actions }) {
       </div>
       <div className="pie">
         {tab.imageUrl && <b>{tab.title}</b>}
-        <span>{caption ? `${domain} · ${caption}` : domain}</span>
+        <span>
+          <Favicon url={tab.url} />
+          {caption ? `${domain} · ${caption}` : domain}
+        </span>
       </div>
     </article>
   );
