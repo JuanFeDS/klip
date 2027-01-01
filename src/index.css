@@ -252,3 +252,36 @@ dialog ::placeholder { color: var(--tinta-2); font-weight: 400; opacity: .8; }
 }
 
 .cuerpo > .centro { flex: 1; }
+
+.entrada { position: relative; height: 100vh; height: 100dvh; overflow: hidden; display: grid; place-items: center; padding: 16px; }
+.muro { position: absolute; inset: -40px -60px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; rotate: -4deg; scale: 1.08; }
+.tira > div { display: flex; flex-direction: column; animation: subir linear infinite; }
+.tira:nth-child(even) > div { animation-direction: reverse; }
+.tira .lamina { flex: none; margin-bottom: 16px; border-radius: 22px; }
+.tira .lamina small { position: relative; margin-top: 6px; font-size: 12px; opacity: .85; }
+.muro .lamina.respaldo strong { font-size: 17px; }
+.muro .lamina::after { content: none; }
+@keyframes subir { to { transform: translateY(-50%); } }
+.entrada::after { content: ""; position: absolute; inset: 0; background: radial-gradient(36% 60%, rgb(0 0 0 / .45), transparent); }
+.acceso { position: relative; z-index: 1; width: min(400px, 100%); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 36px 34px 26px; border-radius: 32px; background: var(--fondo); box-shadow: var(--sombra); text-align: center; animation: aparecer .5s var(--curva); }
+.acceso .nombre { margin: 0; font-size: 24px; }
+.acceso h1 { font-size: 24px; font-weight: 800; line-height: 1.2; letter-spacing: -.035em; text-wrap: balance; }
+.acceso p { color: var(--tinta-2); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+.google { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; height: 52px; margin-top: 10px; border-radius: 26px; background: var(--tinta); color: var(--fondo); font-size: 15px; font-weight: 700; transition: transform .16s var(--curva); }
+.google:hover { transform: translateY(-2px); }
+.google .marca-google { width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: #fff; stroke: none; }
+.acceso a { margin-top: 4px; color: var(--tinta-2); font-size: 13px; }
+@media (max-width: 760px) {
+  .muro { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .muro .tira:nth-child(n+4) { display: none; }
+  .tira .lamina { margin-bottom: 10px; border-radius: 16px; }
+  .muro .lamina.respaldo { padding: 12px 10px; }
+  .muro .lamina.respaldo strong { font-size: 13px; }
+  .entrada { align-items: end; padding: 10px; }
+  .acceso { padding: 28px 22px 20px; border-radius: 28px; }
+  .entrada::after { background: linear-gradient(transparent 35%, rgb(0 0 0 / .45)); }
+}
+.muro .lamina > img { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; }
+.muro .lamina > img:not([hidden]) ~ * { text-shadow: 0 1px 8px rgb(0 0 0 / .7); }
+.muro .lamina:has(> img:not([hidden]))::after { content: ""; position: absolute; inset: 0; opacity: 1; background: linear-gradient(transparent 45%, rgb(0 0 0 / .65)); }
+.muro .lamina > :is(strong, small) { z-index: 1; }
