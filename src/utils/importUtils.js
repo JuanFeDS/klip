@@ -1,4 +1,5 @@
 import { isHttpUrl, titleFromUrl } from './urls';
+import { isPalette } from './visuals';
 
 const SAMPLE_TABS = {
   1: 'https://www.openai.com',
@@ -23,11 +24,15 @@ function cleanTab(tab, category) {
   };
 }
 
-function toPlan(categoryNames, entries, positions) {
+function toPlan(categoryNames, entries, positions, colors) {
   const tabs = entries.map(([tab, category]) => cleanTab(tab, category)).filter(Boolean);
   const names = new Set([...categoryNames.map(cleanName), ...tabs.map(tab => tab.category)]);
   return {
-    categories: [...names].map(name => ({ name, position: positions?.[name] ?? null })),
+    categories: [...names].map(name => ({
+      name,
+      position: positions?.[name] ?? null,
+      ...(isPalette(colors?.[name]) && { color: colors[name] }),
+    })),
     tabs,
     skipped: entries.length - tabs.length,
   };
@@ -68,7 +73,7 @@ export function planFromJson(text) {
   const entries = Object.entries(data.categories).flatMap(
     ([category, tabs]) => (Array.isArray(tabs) ? tabs.map(tab => [tab, category]) : []),
   );
-  return toPlan(Object.keys(data.categories), entries, data.positions);
+  return toPlan(Object.keys(data.categories), entries, data.positions, data.colors);
 }
 
 /** Descarta lo que ya existe (misma categoría y URL) para que importar dos veces no duplique. */

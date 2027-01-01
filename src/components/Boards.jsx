@@ -26,7 +26,7 @@ export default function Boards({ boards, boxes, tabsOf, openId, matching, drag, 
               style={{ transform: `translate(${box.x}px, ${box.y}px)`, width: box.width, height: box.height, zIndex: lifted ? 999 : front.indexOf(board.id) + 2 }}
             >
               <button className="abrir" onClick={() => onOpen(board.id)}>
-                <Cover tabs={tabs} onBroken={onBroken} />
+                <Cover tabs={tabs} color={board.color} onBroken={onBroken} />
                 <span className="rotulo">
                   <b>{board.name}</b>
                   <span>{count(tabs.length, 'pestaña', 'pestañas')}</span>

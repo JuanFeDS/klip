@@ -3,7 +3,7 @@ import Icon from './Icon';
 import { domainOf, isHttpUrl } from '../utils/urls';
 import { fallbackRatio, fallbackStyle } from '../utils/visuals';
 
-export function Sheet({ tab, onBroken }) {
+export function Sheet({ tab, color, onBroken }) {
   if (tab.imageUrl) {
     return (
       <div className="lamina">
@@ -12,7 +12,7 @@ export function Sheet({ tab, onBroken }) {
     );
   }
   return (
-    <div className="lamina respaldo" style={{ ...fallbackStyle(tab.url), aspectRatio: 1 / fallbackRatio(tab.url) }}>
+    <div className="lamina respaldo" style={{ ...fallbackStyle(tab.url, color), aspectRatio: 1 / fallbackRatio(tab.url) }}>
       <strong>{tab.title}</strong>
     </div>
   );
@@ -34,13 +34,13 @@ function Favicon({ url }) {
   );
 }
 
-function Pin({ tab, caption, boards, lifted, actions }) {
+function Pin({ tab, caption, color, boards, lifted, actions }) {
   const domain = domainOf(tab.url);
   return (
     <article className={`pin${lifted ? ' fuera' : ''}`} data-pin={tab.id}>
       <div className="marco">
         <a href={tab.url} target="_blank" rel="noopener noreferrer" draggable={false} title={tab.title}>
-          <Sheet tab={tab} onBroken={actions.broken} />
+          <Sheet tab={tab} color={color} onBroken={actions.broken} />
         </a>
         <div className="gestos">
           <select

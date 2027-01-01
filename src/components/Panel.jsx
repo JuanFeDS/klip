@@ -35,7 +35,7 @@ export default function Panel({ title, board, entries, boards, narrow, lifted, a
             {entries.length > 0 && (
               <button className="redondo" title="Abrir todas en pestañas nuevas" aria-label="Abrir todas en pestañas nuevas" onClick={() => actions.openAll(entries.map(entry => entry.tab.url))}><Icon name="openAll" /></button>
             )}
-            <button className="redondo" title="Renombrar tablero" aria-label="Renombrar tablero" onClick={onRename}><Icon name="edit" /></button>
+            <button className="redondo" title="Editar nombre y color" aria-label="Editar nombre y color" onClick={onRename}><Icon name="edit" /></button>
             <button className="redondo" title="Eliminar tablero" aria-label="Eliminar tablero" onClick={onDelete}><Icon name="trash" /></button>
             <button className="redondo" title="Pegar URLs en este tablero" aria-label="Pegar URLs en este tablero" onClick={onPaste}><Icon name="plus" /></button>
           </>
@@ -52,8 +52,8 @@ export default function Panel({ title, board, entries, boards, narrow, lifted, a
           <div className="mosaico">
             {masonry(entries, columns, usable).map((pile, index) => (
               <div className="columna" key={index}>
-                {pile.entries.map(({ tab, caption }) => (
-                  <Pin key={tab.id} tab={tab} caption={caption} boards={boards} lifted={lifted === tab.id} actions={actions} />
+                {pile.entries.map(({ tab, caption, color }) => (
+                  <Pin key={tab.id} tab={tab} caption={caption} color={color} boards={boards} lifted={lifted === tab.id} actions={actions} />
                 ))}
               </div>
             ))}

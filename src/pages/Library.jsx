@@ -52,6 +52,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
   const open = categories.find(category => category.id === openId);
   const panelOpen = Boolean(open || found);
   const tabsOf = id => newest.filter(tab => tab.categoryId === id);
+  const colorOf = id => categories.find(category => category.id === id)?.color;
 
   const layout = useBoardLayout({
     categories,
@@ -131,7 +132,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
     const names = categories.map(category => category.name);
     const named = tabs.map(tab => ({ ...tab, category: categories.find(item => item.id === tab.categoryId)?.name }));
     if (kind === 'csv') exportToCSV(named, names);
-    else exportToJSON(named, names);
+    else exportToJSON(named, names, undefined, Object.fromEntries(categories.filter(item => item.color).map(item => [item.name, item.color])));
   };
 
   const changeView = next => {
@@ -213,6 +214,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
             entries={(found ?? tabsOf(open.id)).map(tab => ({
               tab,
               caption: found ? categories.find(item => item.id === tab.categoryId)?.name : undefined,
+              color: colorOf(tab.categoryId),
             }))}
             boards={categories}
             narrow={layout.narrow}
@@ -228,7 +230,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
 
       {carried && (
         <div className="fantasma" style={{ transform: `translate(${layout.drag.px - 40}px, ${layout.drag.py - 40}px)` }}>
-          <Sheet tab={carried} />
+          <Sheet tab={carried} color={colorOf(carried.categoryId)} />
           <p>{target?.name}</p>
         </div>
       )}
@@ -268,7 +270,7 @@ export default function Library({ library, user, onSignOut, onTheme }) {
         <NameModal
           board={modal.board}
           boards={categories}
-          onSave={name => (modal.board ? library.renameCategory(modal.board.id, name) : library.addCategory(name))}
+          onSave={(name, color) => (modal.board ? library.editCategory(modal.board.id, name, color) : library.addCategory(name, color))}
           onClose={() => setModal(null)}
         />
       )}
