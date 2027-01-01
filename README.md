@@ -1,64 +1,70 @@
-# Klip - Organizador de Pestañas
+# Klip
 
-Una aplicación web moderna para organizar visualmente tus pestañas del navegador, desarrollada con React, Vite y TailwindCSS.
+Organizador visual de pestañas: guarda lo que quieres volver a ver, ordénalo en tableros y encuéntralo desde cualquier navegador.
 
-## Características
+**[Abrir Klip](https://juanfeds.com/klip/)** · [Política de privacidad](https://juanfeds.com/klip/privacidad.html)
 
-### 🗂️ Gestión de Pestañas
-- **Creación y edición** de pestañas con URLs personalizables y títulos descriptivos
-- **Acceso rápido** a tus sitios web favoritos desde un solo lugar
+![Tableros de Klip con datos de ejemplo](docs/tableros.png)
 
-### 📂 Organización Intuitiva
-- **Sistema de categorías** para agrupar pestañas relacionadas
-- **Interfaz limpia** que muestra claramente la jerarquía de tus pestañas
+![Pantalla de entrada](docs/entrada.png)
 
-### 🎨 Experiencia de Usuario
-- **Modo oscuro/Claro** para una visualización cómoda en cualquier condición de luz
-- **Carga instantánea** gracias a Vite y React 18
+## ✨ Qué hace
 
-### 🔄 Almacenamiento
-- Guardado automático en **localStorage** del navegador
-- Interfaz intuitiva para **importar/exportar** tu configuración
+- 🔐 Inicio de sesión con Google; cada usuario ve solo lo suyo.
+- 🗂️ Tableros en cuadrícula o en vista libre, reordenables arrastrando.
+- 📋 Pegar varias URLs a la vez.
+- 🖼️ Imagen de vista previa de cada enlace.
+- 🔎 Búsqueda por título y dominio.
+- 🗑️ Confirmación antes de eliminar y papelera para restaurar pestañas.
+- 📦 Importar y exportar en JSON; exportar en CSV.
+- 🌗 Tema claro y oscuro.
 
-## Tecnologías
+## 🧰 Tecnologías
 
-- React 18
-- Vite
-- TailwindCSS
-- React Icons
-- Almacenamiento local (localStorage)
+React 19, Vite, CSS propio, Supabase (Postgres, Auth, Edge Functions) y GitHub Pages.
 
-## Comenzando
+## 🚀 Desarrollo
 
-1. Clona el repositorio
-2. Instala las dependencias:
-   ```bash
-   npm install
-   ```
-3. Inicia el servidor de desarrollo:
-   ```bash
-   npm run dev
-   ```
-
-## Estructura del Proyecto
-
-```
-src/
-├── assets/          # Archivos estáticos
-├── components/      # Componentes de React
-├── data/           # Datos de ejemplo
-├── hooks/          # Hooks personalizados
-└── pages/          # Componentes de páginas
+```bash
+npm install
+cp .env.example .env.local   # completa la URL y la clave publicable de Supabase
+npm run dev                  # http://localhost:5173/klip/
 ```
 
-## Cómo Contribuir
+| Comando | Para qué |
+|---|---|
+| `npm test` | Pruebas |
+| `npm run lint` | Lint |
+| `npm run deploy` | Construye y publica en GitHub Pages |
 
-1. Haz un fork del repositorio
-2. Crea una rama para tu funcionalidad
-3. Realiza tus cambios
-4. Sube los cambios a tu rama
-5. Crea un Pull Request
+### Configurar Supabase desde cero
 
-## Licencia
+1. Aplica las migraciones de `supabase/migrations/` en orden.
+2. Despliega la función `supabase/functions/preview`.
+3. En Authentication, activa Google (cliente OAuth web de Google Cloud) y agrega las URL del sitio y de desarrollo.
 
-Este proyecto está bajo la Licencia MIT - consulta el archivo [LICENSE](LICENSE) para más detalles.
+## 💾 Copias de seguridad
+
+Una tarea de `pg_cron` guarda cada domingo (09:00 UTC) los tableros y pestañas de cada usuario y conserva las últimas 8, en un esquema que la API no expone. No se hacen copias mientras el proyecto está pausado, y no protegen de perder el proyecto: exporta el JSON de vez en cuando.
+
+Para restaurar, desde el editor SQL:
+
+```sql
+select id, user_id, created_at from private.backups order by id desc;
+select * from private.restore_backup(1);  -- el id de la copia
+```
+
+Devuelve lo que falte; no deshace ediciones ni saca cosas de la papelera.
+
+## 📁 Estructura
+
+```
+src/         componentes, hooks, acceso a datos y utilidades
+public/      logo, favicon y páginas de inicio y privacidad
+supabase/    migraciones y función de vista previa
+test/        pruebas de utilidades, de la función y SQL (RLS y copias)
+```
+
+## 📄 Licencia
+
+MIT.
