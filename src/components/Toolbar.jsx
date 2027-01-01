@@ -4,7 +4,10 @@ import Menu from './Menu';
 export default function Toolbar({ view, onView, query, onQuery, onArrange, onTheme, createMenu, accountMenu, email }) {
   return (
     <div className="barra">
-      <span className="nombre">Klip</span>
+      <span className="nombre">
+        <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" />
+        Klip
+      </span>
       <div className="vistas" role="group" aria-label="Vista">
         <button aria-pressed={view === 'grid'} onClick={() => onView('grid')}>Cuadrícula</button>
         <button aria-pressed={view === 'free'} onClick={() => onView('free')}>Libre</button>
