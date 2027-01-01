@@ -11,6 +11,7 @@ function unwrap({ data, error }) {
 const toCategory = row => ({
   id: row.id,
   name: row.name,
+  color: row.color,
   position: row.position,
   x: row.pos_x,
   y: row.pos_y,
@@ -57,10 +58,10 @@ export async function fetchAll() {
   };
 }
 
-export async function insertCategory({ name, position, x, y }) {
+export async function insertCategory({ name, color, position, x, y }) {
   return toCategory(unwrap(await supabase
     .from('categories')
-    .insert({ name, position, pos_x: x, pos_y: y })
+    .insert({ name, color, position, pos_x: x, pos_y: y })
     .select()
     .single()));
 }

@@ -53,10 +53,11 @@ export function useTabs() {
 
   const activeNow = () => current.current.categories.filter(category => !category.deletedAt);
 
-  const createCategory = async name => {
+  const createCategory = async (name, color = null) => {
     const existing = activeNow();
     const category = await repository.insertCategory({
       name,
+      color,
       position: Math.max(-1, ...existing.map(item => item.position)) + 1,
     });
     commit(state => ({ ...state, categories: [...state.categories, category] }));
@@ -68,14 +69,14 @@ export function useTabs() {
     commit(state => ({ ...state, tabs: [...state.tabs, ...inserted] }));
   };
 
-  const addCategory = name => save(async () => {
+  const addCategory = (name, color) => save(async () => {
     const clean = name.trim();
-    if (clean && !activeNow().some(category => category.name === clean)) await createCategory(clean);
+    if (clean && !activeNow().some(category => category.name === clean)) await createCategory(clean, color);
   });
 
-  const renameCategory = (id, name) => save(async () => {
-    patch('categories', id, { name: name.trim() });
-    await repository.updateCategory(id, { name: name.trim() });
+  const editCategory = (id, name, color) => save(async () => {
+    patch('categories', id, { name: name.trim(), color });
+    await repository.updateCategory(id, { name: name.trim(), color });
   });
 
   const reorderCategories = ids => save(async () => {
@@ -154,8 +155,8 @@ export function useTabs() {
 
   const importPlan = plan => save(async () => {
     const ids = new Map(activeNow().map(category => [category.name, category.id]));
-    for (const { name } of plan.categories) {
-      if (!ids.has(name)) ids.set(name, (await createCategory(name)).id);
+    for (const { name, color } of plan.categories) {
+      if (!ids.has(name)) ids.set(name, (await createCategory(name, color)).id);
     }
     const { categories, tabs: stored } = current.current;
     const pending = newTabsOnly(plan.tabs, categories, stored.filter(tab => !tab.deletedAt));
@@ -170,7 +171,7 @@ export function useTabs() {
     tabs,
     trash,
     addCategory,
-    renameCategory,
+    editCategory,
     reorderCategories,
     placeCategories,
     fetchPreview,

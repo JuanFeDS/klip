@@ -289,3 +289,14 @@ dialog ::placeholder { color: var(--tinta-2); font-weight: 400; opacity: .8; }
 .muro .lamina > :is(strong, small) { z-index: 1; }
 .pie .favicon { display: inline-block; width: 14px; height: 14px; margin-right: 5px; vertical-align: -2px; border-radius: 3px; object-fit: contain; }
 .pie .favicon[hidden] { display: none; }
+.colores { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; border: 0; padding: 0; }
+.colores legend { margin-bottom: 10px; color: var(--tinta-2); font-size: 13px; }
+.colores label { position: relative; cursor: pointer; }
+.colores input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.colores span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--luz), var(--alto), var(--medio), var(--bajo), var(--base); pointer-events: none; }
+.colores .automatico { background: var(--control); font-size: 11px; font-weight: 700; }
+.colores input:checked + span { outline: 3px solid var(--tinta); outline-offset: 2px; }
+.colores input:focus-visible + span { outline: 3px solid var(--acento); outline-offset: 2px; }
+@media (max-width: 420px) {
+  .barra .nombre { font-size: 0; gap: 0; }
+}

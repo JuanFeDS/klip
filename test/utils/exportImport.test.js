@@ -19,6 +19,11 @@ describe('exportar e importar', () => {
     expect(plan.skipped).toBe(0);
   });
 
+  it('conserva el color de cada tablero y descarta los desconocidos', () => {
+    const colored = planFromJson(JSON.stringify(buildExport(tabs, ['Leer', 'Vacía'], {}, { Leer: 'bosque', Vacía: 'fucsia' })));
+    expect(colored.categories.map(category => category.color)).toEqual(['bosque', undefined]);
+  });
+
   it('importar sobre lo ya importado no duplica', () => {
     const stored = [{ categoryId: '1', url: tabs[0].url }];
     expect(newTabsOnly(plan.tabs, [{ id: '1', name: 'Leer' }], stored)).toEqual([]);

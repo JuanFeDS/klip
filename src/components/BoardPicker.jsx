@@ -20,7 +20,7 @@ export default function BoardPicker({ boards, tabs, value, onChange }) {
               <input type="radio" name="tablero" checked={value === board.id} onChange={() => onChange(board.id)} />
               {image
                 ? <img src={image} alt="" referrerPolicy="no-referrer" />
-                : <span className="respaldo" style={fallbackStyle(board.name)} />}
+                : <span className="respaldo" style={fallbackStyle(board.name, board.color)} />}
               {board.name}
             </label>
           );

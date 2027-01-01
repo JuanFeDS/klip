@@ -82,7 +82,7 @@ export const exportToCSV = (tabs, categories) => {
   document.body.removeChild(link);
 };
 
-export const buildExport = (tabs, categories, positions = {}) => {
+export const buildExport = (tabs, categories, positions = {}, colors = {}) => {
   // Estructura de datos para el JSON
   const exportData = {
     meta: {
@@ -91,7 +91,8 @@ export const buildExport = (tabs, categories, positions = {}) => {
       totalCategories: categories.length
     },
     categories: {},
-    positions
+    positions,
+    colors
   };
   
   // Agrupar por categoría
@@ -109,8 +110,8 @@ export const buildExport = (tabs, categories, positions = {}) => {
  * @param {Array} tabs - Lista de tabs a exportar
  * @param {Array} categories - Lista de categorías
  */
-export const exportToJSON = (tabs, categories, positions) => {
-  const exportData = buildExport(tabs, categories, positions);
+export const exportToJSON = (tabs, categories, positions, colors) => {
+  const exportData = buildExport(tabs, categories, positions, colors);
   
   // Crear un blob con el contenido JSON
   const jsonContent = JSON.stringify(exportData, null, 2);
